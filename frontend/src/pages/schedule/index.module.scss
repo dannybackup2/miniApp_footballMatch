@@ -1,0 +1,78 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f5f5;
+}
+
+.filters {
+  background: #fff;
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  min-width: 50px;
+}
+
+.pickerButton {
+  flex: 1;
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  border: 1px solid #eee;
+  display: flex;
+  align-items: center;
+}
+
+.pickerText {
+  font-size: 13px;
+  color: #333;
+  flex: 1;
+}
+
+.errorText {
+  font-size: 13px;
+  color: #ff6b6b;
+  margin-top: 4px;
+}
+
+.scrollContent {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.matchesList {
+  padding: 12px;
+}
+
+.emptyContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+}
+
+.emptyText {
+  font-size: 16px;
+  color: #999;
+}
+
+.loadingText {
+  text-align: center;
+  padding: 40px 16px;
+  color: #999;
+  font-size: 16px;
+}
