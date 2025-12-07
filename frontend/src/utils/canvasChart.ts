@@ -65,7 +65,6 @@ export class TideChartRenderer {
 
   drawChart(ctx: CanvasRenderingContext2D): void {
     try {
-      console.log('Starting chart render with config:', this.config);
       this.drawBackground(ctx);
       if (this.config.gridLines) {
         this.drawGridLines(ctx);
@@ -101,9 +100,7 @@ export class TideChartRenderer {
         }
       }
 
-      console.log('Chart render completed successfully');
     } catch (err) {
-      console.error('Error during chart render:', err);
       throw err;
     }
   }
@@ -147,7 +144,7 @@ export class TideChartRenderer {
     try {
       (ctx as any).font = '12px sans-serif';
     } catch (e) {
-      console.warn('Font property not supported');
+      // Font property not supported
     }
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -252,7 +249,7 @@ export class TideChartRenderer {
     try {
       (ctx as any).font = 'bold 12px sans-serif';
     } catch (e) {
-      console.warn('Font property not supported');
+      // Font property not supported
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';

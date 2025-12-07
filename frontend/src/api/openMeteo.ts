@@ -14,17 +14,13 @@ export const getTideData = async (): Promise<TideResponse> => {
       timeout: 10000,
     });
 
-    console.log('[getTideData] Response received - statusCode:', response.statusCode);
-
     if (response.statusCode === 200 && response.data) {
-      console.log('[getTideData] Success, data keys:', Object.keys(response.data));
       return response.data;
     } else {
       throw new Error(`API returned status ${response.statusCode}`);
     }
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    console.error('[getTideData] Failed:', errMsg);
     throw new Error(`API Error: ${errMsg}`);
   }
 };

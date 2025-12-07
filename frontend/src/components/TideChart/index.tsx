@@ -30,7 +30,7 @@ const TideChart: React.FC<TideChartProps> = ({ data, date, tideType }) => {
         height: containerHeight,
       });
     } catch (error) {
-      console.warn('[TideChart] Could not get system info:', error);
+      // Silently fail - use defaults
     }
   }, []);
 
@@ -48,7 +48,6 @@ const TideChart: React.FC<TideChartProps> = ({ data, date, tideType }) => {
         const ctx = Taro.createCanvasContext(canvasId);
 
         if (!ctx) {
-          console.warn('Canvas context not available');
           return;
         }
 
@@ -65,9 +64,8 @@ const TideChart: React.FC<TideChartProps> = ({ data, date, tideType }) => {
           ctx.draw();
         }
 
-        console.log('[TideChart] Chart rendered successfully');
       } catch (error) {
-        console.error('[TideChart] Chart rendering error:', error);
+        // Silently fail - chart will not render
       }
     };
 
