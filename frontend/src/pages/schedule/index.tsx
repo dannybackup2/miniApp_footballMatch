@@ -54,7 +54,6 @@ const SchedulePage: React.FC = () => {
       }
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-      console.error('Error loading data:', errMsg);
       setError(errMsg);
     } finally {
       setLoading(false);
