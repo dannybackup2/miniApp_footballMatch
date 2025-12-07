@@ -5,8 +5,7 @@ export default defineAppConfig({
     'pages/standings/index',
     'pages/teams/index',
     'pages/match-detail/index',
-    'pages/team-detail/index',
-    'pages/admin/index'
+    'pages/team-detail/index'
   ],
   window: {
     backgroundTextStyle: 'light',
