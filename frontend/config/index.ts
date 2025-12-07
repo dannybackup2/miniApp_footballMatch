@@ -52,6 +52,10 @@ export default defineConfig<'vite'>(async (merge, { command, mode }) => {
     h5: {
       publicPath: '/',
       staticDirectory: 'static',
+      devServer: {
+        open: false, // <--- 添加这一行，禁止自动打开浏览器
+        port: 10086
+      },
 
       miniCssExtractPluginOption: {
         ignoreOrder: true,
