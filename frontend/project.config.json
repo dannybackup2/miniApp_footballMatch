@@ -1,5 +1,5 @@
 {
-  "miniprogramRoot": "dist/weapp/",
+  "miniprogramRoot": "dist/",
   "projectname": "小岛的潮起潮落",
   "description": "Qingdao Tide",
   "appid": "wxf12ea2f5844ea358",
