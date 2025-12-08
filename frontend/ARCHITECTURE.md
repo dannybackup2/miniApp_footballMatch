@@ -1,380 +1,433 @@
-# 项目架构文档
+# Football Match Management App - Architecture Document
 
-## 系统架构概览
+## System Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                   微信小程序                          │
+│              WeChat Mini Program (Taro)             │
 ├─────────────────────────────────────────────────────┤
-│                   Pages (页面层)                      │
-│                  src/pages/index/                    │
+│                   Pages (页面层)                     │
+│  ┌──────────┬─────────┬─────────┬──────────┐       │
+│  │  Home    │ Schedule│Standings│  Teams   │       │
+│  └──────────┴─────────┴─────────┴──────────┘       │
 ├─────────────────────────────────────────────────────┤
-│                Components (组件层)                    │
-│              src/components/TideChart                │
+│              Components (组件层)                     │
+│  ┌──────────┬────────────────┬──────────┐          │
+│  │MatchCard│ StandingsTable  │ TeamCard │          │
+│  └──────────┴────────────────┴──────────┘          │
 ├─────────────────────────────────────────────────────┤
-│              Utils & Services (业务逻辑)              │
-│  ┌──────────────┬──────────────────┬──────────────┐ │
-│  │ fetchTideData│  canvasChart     │   helpers    │ │
-│  └──────────────┴──────────────────┴──────────────┘ │
+│              Utils & Services (业务逻辑)             │
+│                  src/utils/helpers                  │
 ├─────────────────────────────────────────────────────┤
-│                  API Layer (API层)                   │
-│                 src/api/openMeteo                   │
+│                 API Layer (API层)                   │
+│            src/api/football.ts (API Client)        │
 ├─────────────────────────────────────────────────────┤
-│                  External Services                   │
-│     Open-Meteo Marine API (潮汐数据源)              │
+│                Backend API Server                   │
+│   (Tournaments, Teams, Matches, Standings APIs)    │
 └─────────────────────────────────────────────────────┘
 ```
 
-## 分层设计
+## Layered Architecture
 
-### 1. 表现层 (UI Layer)
-**位置**: `src/pages/` 和 `src/components/`
+### 1. Presentation Layer (UI Layer)
+**Location**: `src/pages/` and `src/components/`
 
-**职责**:
-- 页面布局和结构
-- 组件渲染
-- 用户交互处理
-- 状态管理（useState）
+**Responsibilities**:
+- Page layout and structure
+- Component rendering
+- User interaction handling
+- State management (useState, useEffect)
 
-**主要文件**:
-- `pages/index/index.tsx` - 首页
-- `components/TideChart/index.tsx` - 图表组件
+**Main Files**:
+- `pages/index/index.tsx` - Home page with matches and tournaments
+- `pages/schedule/index.tsx` - Match schedule view
+- `pages/standings/index.tsx` - Tournament standings
+- `pages/teams/index.tsx` - Teams list
+- `pages/match-detail/index.tsx` - Match details
+- `pages/team-detail/index.tsx` - Team roster and details
+- `components/MatchCard/index.tsx` - Match card component
+- `components/StandingsTable/index.tsx` - Standings table component
+- `components/TeamCard/index.tsx` - Team card component
 
-### 2. 业务逻辑层 (Business Logic Layer)
-**位置**: `src/utils/`
+### 2. Business Logic Layer (Utilities)
+**Location**: `src/utils/`
 
-**职责**:
-- 数据处理和转换
-- 算法实现（汛型判断、极值检测）
-- 工具函数（日期转换、格式化）
-- 图表绘制逻辑
+**Responsibilities**:
+- Data transformation and formatting
+- Date/time formatting
+- Helper functions
+- Common utility functions
 
-**主要文件**:
-- `utils/fetchTideData.ts` - 数据获取和处理流程
-- `utils/canvasChart.ts` - Canvas图表渲染引擎
-- `utils/helpers.ts` - 辅助函数
+**Main Files**:
+- `utils/helpers.ts` - Common utility functions
 
-### 3. 数据访问层 (Data Access Layer)
-**位置**: `src/api/`
+### 3. Data Access Layer (API)
+**Location**: `src/api/`
 
-**职责**:
-- 外部API调用
-- 网络请求处理
-- 错误处理
-- 数据转换
+**Responsibilities**:
+- External API calls
+- Network request handling
+- Error handling
+- Response transformation
 
-**主要文件**:
-- `api/openMeteo.ts` - Open-Meteo API封装
+**Main Files**:
+- `api/football.ts` - Football API client wrapper
 
-### 4. 类型和配置层
-**位置**: `src/types/` 和 `src/`
+### 4. Type Definitions
+**Location**: `src/types/`
 
-**职责**:
-- TypeScript类型定义
-- 应用配置
-- 全局样式
+**Responsibilities**:
+- TypeScript type definitions
+- Interface definitions
+- Type guards
 
-## 数据流
+## Data Flow
 
-### 初始化流程
-
-```
-App Start
-  ↓
-IndexPage mounted
-  ↓
-useEffect triggered
-  ↓
-fetchTideData()
-  ↓
-getTideData() → Taro.request()
-  ↓
-Open-Meteo API
-  ↓
-数据处理 (findExtrema, getTideType)
-  ↓
-组织为 TideDay[] 格式
-  ↓
-setState(tideDays)
-  ↓
-页面重新渲染
-  ↓
-TideChart 组件接收 data
-  ↓
-Canvas 绘制 (TideChartRenderer)
-  ↓
-显示页面
-```
-
-### 数据处理流程
+### Page Load Flow
 
 ```
-原始API响应
-{
-  hourly: {
-    time: ['2025-01-01T00:00', ...],
-    sea_level_height_msl: [1.5, 2.1, ...]
-  }
-}
+Page Component Mounted
   ↓
-按日期分组 (daysMap)
+useEffect Hook Triggered
   ↓
-对每一天:
-  - findExtrema() → 检测高低潮
-  - getTideType() → 计算潮差和汛型
+API Call via football.ts
   ↓
-转换为 TideDay[]
+Backend API Server
   ↓
-取前7天
+Database Query
   ↓
-返回结果
+Parse/Transform Response
+  ↓
+setState() with new data
+  ↓
+Component Re-render
+  ↓
+Display on Page
 ```
 
-## 核心模块详解
+### API Call Flow
 
-### 1. TideChartRenderer (图表渲染器)
+```
+Frontend Component
+  ↓
+apiCall(endpoint, options)
+  ↓
+fetch(`${API_BASE_URL}${endpoint}`, ...)
+  ↓
+Backend API Route Handler
+  ↓
+Business Logic / Database Query
+  ↓
+JSON Response
+  ↓
+Parse & Return to Component
+  ↓
+Update State
+```
 
-**职责**: 使用Canvas绘制潮汐曲线
+## Type Definitions
 
-**核心方法**:
+### Tournament
 ```typescript
-constructor(data: TideData[], config: ChartConfig)
-  // 初始化，计算边界和坐标
-
-calculateBounds()
-  // 计算数据的最小值和最大值
-
-calculatePoints()
-  // 将数据映射到Canvas坐标系
-
-drawChart(ctx: CanvasRenderingContext2D)
-  // 绘制完整图表
-
-drawBackground()    // 背景
-drawGridLines()     // 网格线
-drawAxes()          // 坐标轴
-drawTideArea()      // 潮汐区域填充
-drawCurve()         // 曲线
-drawPoints()        // 数据点
-drawLabels()        // 时间标签
+interface Tournament {
+  id: string;
+  name: string;
+  season: string;
+  status: string;
+}
 ```
 
-**特点**:
-- 自适应坐标系
-- 支持自定义配置
-- 高性能绘制
-
-### 2. fetchTideData (数据获取)
-
-**流程**:
-1. 调用 `getTideData()` 获取API数据
-2. 验证数据结构
-3. 按日期分组数据
-4. 对每一天进行数据处理：
-   - 检测高潮/低潮点
-   - 计算潮差和汛型
-5. 返回处理后的 `TideDay[]`
-
-**汛型判断算法**:
-```
-1. 过滤有效数据（青岛合理范围：-2~7m）
-2. 计算当天最高10%和最低10%的平均值
-3. 计算潮差 = 高平均 - 低平均
-4. 根据潮差判断汛型：
-   - >= 4.3m: 超级大活汛
-   - >= 4.0m: 大活汛
-   - >= 3.5m: 中大汛
-   - >= 3.0m: 中汛
-   - >= 2.5m: 小汛
-   - >= 2.0m: 小死汛
-   - < 2.0m: 死汛
-```
-
-### 3. 日期和农历转换
-
-**使用库**: `lunar-javascript`
-
-**功能**:
-- 公历 → 农历转换
-- 获取农历月份中文表示
-- 获取农历日期中文表示
-
-**示例**:
-```
-2025-01-01 → 十一月初三
-```
-
-## 类型定义
-
+### Team
 ```typescript
-// 单个潮汐数据点
-interface TideData {
-  time: string;      // ISO 8601 格式时间
-  height: number;    // 潮汐高度（米）
-  type: string;      // '高潮' | '低潮' | ''
-}
-
-// 一天的潮汐数据
-interface TideDay {
-  date: string;      // YYYY-MM-DD 格式
-  type: string;      // 汛型描述
-  data: TideData[];  // 该天所有数据点
-}
-
-// Canvas图表配置
-interface ChartConfig {
-  width: number;     // 画布宽度
-  height: number;    // 画布高度
-  padding: number;   // 边距
-  gridLines: boolean; // 是否显示网格线
+interface Team {
+  id: string;
+  name: string;
+  university_name?: string;
+  logo_url?: string;
+  players?: Player[];
+  tournament_id: string;
 }
 ```
 
-## 组件树
+### Player
+```typescript
+interface Player {
+  id: string;
+  name: string;
+  jersey_number?: number;
+  position?: string;
+  height?: number;
+  weight?: number;
+  date_of_birth?: string;
+}
+```
+
+### Match
+```typescript
+interface Match {
+  id: string;
+  home_team_name: string;
+  away_team_name: string;
+  home_score: number;
+  away_score: number;
+  match_date: string;
+  match_time: string;
+  status: string;
+  venue?: string;
+  goals?: Goal[];
+  cards?: Card[];
+}
+```
+
+### Standing
+```typescript
+interface Standing {
+  id: string;
+  rank: number;
+  team_name: string;
+  matches_played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goals_for: number;
+  goals_against: number;
+  points: number;
+}
+```
+
+## Component Tree
 
 ```
 App
-└── IndexPage
-    ├── Loading State / Error State / Data State
-    ├── Title Section
-    │   └── "Tide Height (m)" Label
-    ├── Main Title
-    │   └── "青岛未来一周潮汐数据"
-    ├── TideChart[] (7 days)
-    │   ├── Date Header
-    │   ├── Tide Info (High/Low times)
-    │   └── Canvas
-    ├── Camera Section
-    │   ├── Camera Card (石老人)
-    │   ├── Camera Card (栈桥)
-    │   └── Camera Card (小麦岛)
-    └── Footer
-        └── Copyright
+├── IndexPage
+│   ├── Loading State
+│   ├── Error State
+│   ├── Data State
+│   │   ├── Tournaments Filter
+│   │   └── MatchCard[] (Multiple matches)
+│   └── TabBar Navigation
+│
+├── SchedulePage
+│   ├── Tournament Filter
+│   ├── Status Filter
+│   └── MatchCard[] (Filtered matches)
+│
+├── StandingsPage
+│   ├── Tournament Selector
+│   └── StandingsTable
+│
+├── TeamsPage
+│   ├── Tournament Filter
+│   └── TeamCard[] (Multiple teams)
+│
+├── MatchDetailPage
+│   ├── Match Info Header
+│   ├── Match Score
+│   ├── Goals List
+│   ├── Cards List
+│   └── Match Timeline
+│
+└── TeamDetailPage
+    ├── Team Header (Logo, Name)
+    ├── Team Stats
+    └── Player List
+        └── Player Card[] (Players)
 ```
 
-## 样式系统
+## Page Components Details
 
-### CSS模块化
-每个组件有自己的 `.module.scss` 文件：
-- `pages/index/index.module.scss`
-- `components/TideChart/index.module.scss`
+### Index Page (Home)
+- Displays upcoming and recent matches
+- Shows tournament selector
+- Fetches tournaments and matches on load
+- Handles loading and error states
 
-### 全局样式
-- `app.scss` - 全局背景、字体等
+### Schedule Page
+- Lists all matches with filtering
+- Filter by tournament
+- Filter by status (scheduled, playing, finished)
+- Shows match details in card format
 
-### 样式变量
-可在 `app.scss` 或各模块中定义常用的颜色和间距：
-```scss
-$primary-color: #1a5490;
-$border-color: rgba(100, 180, 220, 0.3);
-$padding-large: 32px;
-```
+### Standings Page
+- Displays tournament standings table
+- Fetches specific tournament standings
+- Shows team rank, wins, losses, goals, points
+- Sortable and filterable
 
-## 性能优化
+### Teams Page
+- Lists all teams
+- Filter by tournament
+- Shows team cards with logo and name
+- Navigate to team detail page
 
-### 已实现的优化
-1. **按需渲染**: 仅显示前7天数据
-2. **Canvas缓存**: 每个图表单独的Canvas元素
-3. **事件优化**: 使用React.memo 防止不必要重新渲染
+### Match Detail Page
+- Full match information
+- Displays goals scored
+- Shows cards (yellow/red) issued
+- Match status and timeline
+- Venue and other details
 
-### 可进一步优化
-1. **数据缓存**: 使用 Taro.storage 缓存API响应
-2. **虚拟列表**: 数据量大时使用虚拟滚动
-3. **图片懒加载**: 使用 IntersectionObserver
-4. **预加载**: 预先加载明天的数据
+### Team Detail Page
+- Team information and logo
+- Player roster with positions
+- Player stats
+- Team statistics
 
-## 错误处理
+## Error Handling
 
-### 三层错误处理
+### Three-Layer Error Handling
 
-**API层** (`openMeteo.ts`):
+**API Layer** (`football.ts`):
 ```typescript
 try {
-  const response = await Taro.request();
-  // 检查statusCode
+  const response = await fetch(...);
+  if (!response.ok) {
+    throw new Error(data.error || 'API request failed');
+  }
+  return response.json();
 } catch (error) {
-  // 网络错误
   throw error;
 }
 ```
 
-**业务逻辑层** (`fetchTideData.ts`):
+**UI Layer** (Pages):
 ```typescript
 try {
-  const response = await getTideData();
-  // 验证数据结构
-} catch (error) {
-  // 数据错误
-  throw error;
-}
-```
-
-**UI层** (`IndexPage`):
-```typescript
-try {
-  const data = await fetchTideData();
-  setTideDays(data);
+  const data = await api.list();
+  setData(data);
 } catch (err) {
-  setError('Failed to fetch tidal data');
+  const errMsg = err instanceof Error ? err.message : String(err);
+  setError(errMsg);
 }
 ```
 
-## 扩展点
+**User Feedback**:
+- Loading state shown during requests
+- Error message displayed to user
+- Retry button provided on error
 
-### 添加新功能
+## Performance Optimizations
 
-1. **新页面**:
-   - 在 `src/pages/` 创建新目录
-   - 添加页面组件
-   - 在 `app.config.ts` 注册路由
+### Implemented
+1. **Lazy Loading**: Components loaded on-demand
+2. **Error Boundaries**: Graceful error handling
+3. **State Management**: Local component state (useState)
+4. **Memoization**: React.memo for components
 
-2. **新API**:
-   - 在 `src/api/` 创建新文件
-   - 实现API调用逻辑
-   - 导出函数供业务逻辑层使用
+### Potential Future Optimizations
+1. **Caching**: Implement Taro.storage for API responses
+2. **Virtual Lists**: For large data sets
+3. **Image Optimization**: Lazy load images
+4. **Prefetching**: Pre-fetch next page data
 
-3. **新组件**:
-   - 在 `src/components/` 创建新目录
-   - 实现组件逻辑
-   - 导出后在页面中使用
+## Dependencies
 
-4. **新工具函数**:
-   - 在 `src/utils/` 添加新文件
-   - 实现工具函数
-   - 在需要的地方导入使用
+### Core Framework
+- `@tarojs/taro` - Mini program framework
+- `@tarojs/components` - Taro UI components
+- `react` - UI library
+- `react-dom` - React DOM binding
 
-## 依赖关系
+### Utilities
+- `axios` - HTTP client (if used)
+
+### Development
+- `typescript` - Type checking
+- `sass` - CSS preprocessing
+- `eslint` - Code linting
+
+## Configuration
+
+### Taro App Config (`src/app.config.ts`)
+- Page routes
+- Tab bar configuration
+- Window settings
+- Navigation bar setup
+
+### Build Config (`tsconfig.json`)
+- TypeScript compilation settings
+- Module resolution
+- Strict mode enabled
+
+## Styling System
+
+### CSS Modules
+Each page and component has its own `.module.scss` file:
+- `pages/*/index.module.scss`
+- `components/*/index.module.scss`
+
+### Global Styles
+- `app.scss` - Global styles
+
+### Style Variables (recommended)
+```scss
+$primary-color: #1f90f0;
+$border-color: rgba(0, 0, 0, 0.1);
+$padding-large: 32px;
+$padding-base: 16px;
+```
+
+## Dependency Relationships
 
 ```
-UI层 (Pages, Components)
+UI Layer (Pages, Components)
   ↓
-  业务逻辑层 (Utils)
+  Business Logic Layer (Utils)
   ↓
-  API层 (API)
+  API Layer (API Client)
   ↓
-  Taro框架
+  Taro Framework
   ↓
-  微信小程序API
+  WeChat Mini Program API
 ```
 
-**关键原则**: 上层依赖下层，下层不依赖上层（单向依赖）
+**Key Principle**: Upper layers depend on lower layers, not vice versa (unidirectional dependency)
 
-## 测试策略
+## Testing Strategy
 
-### 单元测试
-- 工具函数 (`helpers.ts`, `fetchTideData.ts`)
-- 算法函数 (`findExtrema`, `getTideType`)
+### Unit Tests
+- Utility functions in `utils/helpers.ts`
+- API response handling
 
-### 集成测试
-- API + 数据处理
-- 页面 + 组件
+### Integration Tests
+- API calls + data processing
+- Page component + child components
 
-### E2E测试
-- 完整用户流程（打开应用 → 查看数据）
-- 微信开发者工具中手动测试
+### E2E Tests
+- Complete user workflows
+- Manual testing in WeChat DevTools
+
+## Extension Points
+
+### Adding a New Page
+1. Create directory: `src/pages/newpage/`
+2. Create component: `newpage/index.tsx`
+3. Create styles: `newpage/index.module.scss`
+4. Register in `src/app.config.ts` pages array
+5. Add to tab bar if needed
+
+### Adding a New API Endpoint
+1. Add to `src/api/football.ts`
+2. Define request/response types
+3. Implement error handling
+4. Use in page components
+
+### Adding a New Component
+1. Create directory: `src/components/ComponentName/`
+2. Create component: `ComponentName/index.tsx`
+3. Create styles: `ComponentName/index.module.scss`
+4. Export from component index
+5. Import and use in pages
+
+## Security Considerations
+
+- All API calls use HTTPS
+- No sensitive data stored in localStorage
+- No hardcoded API keys
+- No console logging in production
+- User input validation
 
 ---
 
-**更新日期**: 2024
-
-**版本**: 1.0.0
+**Last Updated**: 2024-12-08
+**Version**: 1.0.0
