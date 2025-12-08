@@ -49,7 +49,6 @@ const StandingsPage: React.FC = () => {
       }
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-      console.error('Error loading data:', errMsg);
       setError(errMsg);
     } finally {
       setLoading(false);
@@ -66,7 +65,6 @@ const StandingsPage: React.FC = () => {
       setStandings(standingsWithRank);
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-      console.error('Error loading standings:', errMsg);
       setError(errMsg);
     }
   };

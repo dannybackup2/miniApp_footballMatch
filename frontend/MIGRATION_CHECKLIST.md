@@ -1,113 +1,220 @@
-# Taro小程序转换检查清单
+# WeChat Mini Program - Pre-Release Checklist
 
-在发布小程序前，请完成以下检查项目：
+Complete these items before releasing the mini program:
 
-## 项目配置
+## Project Configuration
 
-- [ ] 修改 `project.config.json` 中的 `appid`
-- [ ] 验证 `miniprogramRoot` 指向正确的构建输出目录
-- [ ] 检查小程序名称和描述
+- [ ] Update `project.config.json` with correct `appid`
+- [ ] Verify `miniprogramRoot` points to build output directory (`dist/`)
+- [ ] Review mini program name and description
+- [ ] Verify project name in `package.json`
 
-## 网络配置
+## Backend Setup
 
-- [ ] 在微信小程序后台添加请求域名白名单：
-  - [ ] `https://marine-api.open-meteo.com` (潮汐数据API)
-  - [ ] 其他第三方API域名（如有）
+- [ ] Deploy backend API server
+- [ ] Configure API base URL in `frontend/src/api/football.ts`
+- [ ] Verify all API endpoints are accessible
+- [ ] Test API responses locally
 
-- [ ] 测试网络请求是否正常
+## Network Configuration
 
-## 构建和部分测试
+- [ ] Register backend API domain in WeChat mini program backend:
+  - [ ] Go to: https://mp.weixin.qq.com/
+  - [ ] Development → Development Settings
+  - [ ] Add domain to "request domain whitelist"
+  - [ ] Domain must use HTTPS only
+  - [ ] Wait 5 minutes for changes to take effect
 
-- [ ] 运行 `npm run build:weapp` 检查编译是否成功
-- [ ] 检查 `dist/weapp/` 目录是否生成
-- [ ] 使用微信开发者工具打开 `dist/weapp/` 目录
-- [ ] 验证页面是否正确加载
+- [ ] Test network requests work properly
 
-## 功能测试
+## Build and Compilation
 
-- [ ] 测试潮汐数据是否正确加载
-- [ ] 验证图表是否正确显示
-- [ ] 检查高潮/低潮标记是否准确
-- [ ] 验证农历日期转换是否正确
-- [ ] 测试摄像头图像是否显示（需要图片URL可访问）
+- [ ] Run `npm install` to install dependencies
+- [ ] Run `npm run build:weapp` for production build
+- [ ] Verify `dist/` directory is created correctly
+- [ ] Check TypeScript compilation succeeds with no errors
+- [ ] Verify no console.log statements remain in code
+- [ ] Build size is reasonable (<2MB recommended)
 
-## 页面测试
+## Functional Testing
 
-- [ ] 首页加载
-- [ ] 数据加载中状态
-- [ ] 数据加载失败处理
-- [ ] 下拉刷新功能（如已实现）
-- [ ] 页面滚动流畅性
+- [ ] **Home Page**
+  - [ ] Page loads without errors
+  - [ ] Matches and tournaments display correctly
+  - [ ] Data loads from API successfully
 
-## 性能优化
+- [ ] **Schedule Page**
+  - [ ] List of matches displays
+  - [ ] Can filter by tournament
+  - [ ] Can filter by status (scheduled, playing, finished)
+  - [ ] Match cards show correct information
 
-- [ ] 检查小程序包大小
-- [ ] 验证首屏加载时间
-- [ ] 测试内存使用情况
-- [ ] 检查是否有内存泄漏
+- [ ] **Standings Page**
+  - [ ] Tournament standings display correctly
+  - [ ] Team rankings are accurate
+  - [ ] Can switch between tournaments
+  - [ ] Stats calculation is correct
 
-## 兼容性测试
+- [ ] **Teams Page**
+  - [ ] All teams display
+  - [ ] Can filter by tournament
+  - [ ] Team cards show correctly
+  - [ ] Can navigate to team details
 
-- [ ] 测试iOS微信小程序
-- [ ] 测试Android微信小程序
-- [ ] 测试不同屏幕尺寸的适配
-- [ ] 测试网络弱网环境下的表现
+- [ ] **Match Detail Page**
+  - [ ] Full match information displays
+  - [ ] Goals and cards lists show correctly
+  - [ ] Match status is accurate
+  - [ ] Venue information displays if available
 
-## 代码质量
+- [ ] **Team Detail Page**
+  - [ ] Team info and logo display
+  - [ ] Player roster shows correctly
+  - [ ] Player positions are accurate
 
-- [ ] 代码审查
-- [ ] 检查TypeScript类型检查是否通过
-- [ ] 验证没有console.log调试语句（生产环境）
-- [ ] 检查错误处理是否完善
+## Error Handling
 
-## 资源管理
+- [ ] Network errors show user-friendly messages
+- [ ] Timeout errors are handled gracefully
+- [ ] Invalid API responses are handled
+- [ ] Retry functionality works on error
+- [ ] No unhandled promise rejections in console
 
-- [ ] 压缩和优化图片资源
-- [ ] 移除未使用的依赖
-- [ ] 检查图片路径是否正确
-- [ ] 验证所有静态资源都被正确打包
+## Page Navigation
 
-## 安全性
+- [ ] All pages load correctly
+- [ ] Tab bar navigation works
+- [ ] Page routing is correct
+- [ ] Back navigation works properly
+- [ ] Can navigate between related pages
 
-- [ ] 验证没有硬编码的密钥或敏感信息
-- [ ] 检查API请求是否使用HTTPS
-- [ ] 验证用户隐私政策
-- [ ] 检查是否需要用户授权（如位置信息等）
+## Responsive Design
 
-## 文档更新
+- [ ] Test on different screen sizes
+- [ ] Layout adapts properly to different widths
+- [ ] Text is readable on all devices
+- [ ] Buttons are clickable with proper spacing
+- [ ] Images scale properly
 
-- [ ] 更新README.md中的说明
-- [ ] 更新版本号
-- [ ] 记录版本更新日志
-- [ ] 添加使用说明文档
+## Performance Testing
 
-## 发布准备
+- [ ] Initial load time is acceptable
+- [ ] Page navigation is smooth
+- [ ] No memory leaks on page transitions
+- [ ] Scrolling performance is smooth
+- [ ] API calls complete in reasonable time
 
-- [ ] 准备小程序图标
-- [ ] 编写应用介绍和描述
-- [ ] 获取必要的资质证件
-- [ ] 提交微信小程序审核
+## Browser & Device Compatibility
 
-## 发布后
+- [ ] Test on iOS WeChat (latest version)
+- [ ] Test on Android WeChat (latest version)
+- [ ] Test on different phone models
+- [ ] Verify landscape/portrait orientation handling
+- [ ] Test on older iOS/Android versions (if applicable)
 
-- [ ] 监控用户反馈
-- [ ] 检查错误日志（Sentry等）
-- [ ] 验证数据统计正确
-- [ ] 准备热更新计划
+## Code Quality
 
-## 可选优化
+- [ ] Code review completed
+- [ ] No TypeScript type errors
+- [ ] ESLint warnings resolved
+- [ ] No console.log statements remain
+- [ ] No unused imports
+- [ ] No hardcoded values that should be config
+- [ ] Code follows naming conventions
+- [ ] Comments are clear and helpful
 
-- [ ] 实现数据缓存和离线支持
-- [ ] 添加用户反馈功能
-- [ ] 实现分享功能
-- [ ] 添加开屏广告（如需货币化）
-- [ ] 实现用户登录和数据同步
-- [ ] 添加更多地区的潮汐数据支持
+## Security & Compliance
+
+- [ ] Verify HTTPS is used for all API calls
+- [ ] No sensitive data stored in plain text
+- [ ] No API keys or secrets in code
+- [ ] User privacy policy compliance reviewed
+- [ ] Required user permissions checked
+- [ ] No personally identifiable information in logs
+
+## Asset Management
+
+- [ ] All images are optimized
+- [ ] Image paths are correct
+- [ ] Resources are properly bundled
+- [ ] No missing assets
+- [ ] Icons display correctly
+
+## Documentation
+
+- [ ] README.md is current and accurate
+- [ ] API documentation is clear
+- [ ] Setup instructions are complete
+- [ ] Deployment steps are documented
+- [ ] Architecture documentation reflects current design
+- [ ] Any known issues are documented
+
+## Version Management
+
+- [ ] Version number updated in `package.json`
+- [ ] Version follows semantic versioning
+- [ ] CHANGELOG.md created or updated (if applicable)
+- [ ] Release notes prepared
+
+## WeChat Developer Tools Testing
+
+- [ ] Project imports successfully
+- [ ] WeChat DevTools recognizes the mini program
+- [ ] Preview works in simulator
+- [ ] Can upload version from DevTools
+- [ ] Build output includes all necessary files
+
+## Pre-Release Final Checks
+
+- [ ] All automated tests pass
+- [ ] Manual testing complete and documented
+- [ ] Code review approved
+- [ ] No critical or high-severity issues remaining
+- [ ] Performance benchmarks acceptable
+- [ ] Security scan completed
+
+## Deployment Preparation
+
+- [ ] Backend API is deployed and stable
+- [ ] Database is properly migrated
+- [ ] Environment variables are configured
+- [ ] Monitoring is set up for API errors
+- [ ] Logging is configured for debugging
+
+## WeChat Submission
+
+- [ ] Prepare app icon (512x512 recommended)
+- [ ] Write app description (clear and accurate)
+- [ ] Prepare 2-4 app screenshots
+- [ ] All required fields filled in WeChat backend
+- [ ] Company/individual information complete
+- [ ] Category selected appropriately
+- [ ] Privacy policy link provided
+
+## Post-Release
+
+- [ ] Monitor error logs for user issues
+- [ ] Check WeChat backend statistics
+- [ ] Respond to user feedback
+- [ ] Plan hotfix/update if needed
+- [ ] Document any production issues
 
 ---
 
-**完成日期**: ___________
+## Sign-Off
 
-**检查人**: ___________
+- **Release Manager**: _______________
+- **Date**: _______________
+- **Version**: _______________
+- **Notes**: 
 
-**备注**:
+---
+
+## Checklist Legend
+
+- ✅ Ready for production
+- ⚠️ Needs attention/review
+- ❌ Blocked - cannot proceed
+- ⏳ In progress
+
+Last Updated: 2024-12-08

@@ -1,205 +1,220 @@
-# 快速开始指南
+# Quick Start Guide
 
-本指南将帮助你快速开始开发和构建Taro微信小程序版本的青岛潮汐数据应用。
+This guide will help you quickly get started developing and building the Football Match Management WeChat mini app.
 
-## 前置要求
+## Prerequisites
 
-- Node.js >= 12.0
-- npm 或 yarn
-- 微信开发者工具（用于测试和调试）
+- Node.js >= 16.0
+- npm or yarn
+- WeChat DevTools (for testing and debugging)
+- A backend API server deployed (with football endpoints)
 
-## 安装步骤
+## Installation Steps
 
-### 1. 安装依赖
+### 1. Install Dependencies
 
 ```bash
-cd miniApp
+cd frontend
 npm install
 ```
 
-或使用yarn：
+Or using yarn:
 
 ```bash
-cd miniApp
+cd frontend
 yarn install
 ```
 
-### 2. 开发模式
+### 2. Configure Backend API
 
-启动微信小程序开发编译：
+Update the API base URL in `src/api/football.ts`:
 
-```bash
-npm run dev:weapp
-```
-
-此命令会：
-- 监听文件变化
-- 自动编译TypeScript和SCSS
-- 输出到 `dist/weapp/` 目录
-
-### 3. 使用微信开发者工具
-
-1. 打开微信开发者工具
-2. 选择"小程序"项目
-3. 点击"+"新建项目
-4. 项目名称：`qingdao-tide-miniapp`
-5. 项目目录：选择 `miniApp/dist/weapp`
-6. AppID：可选（开发阶段可空）
-7. 后端服务：关闭
-8. 点击"新建"
-
-开发者工具会自动刷新预览代码。
-
-## 开发工作流
-
-### 编辑代码
-
-所有源代码在 `miniApp/src/` 目录下：
-
-```
-src/
-├── pages/index/           # 首页
-├── components/            # 组件（TideChart）
-├── api/                  # API调用
-├── utils/                # 工具函数
-├── types/                # TypeScript类型
-├── app.ts                # 应用入口
-├── app.config.ts         # 应用配置
-└── app.scss              # 全局样式
-```
-
-### 修改配置
-
-修改 `app.config.ts` 来配置：
-- 页面路由
-- 导航栏样式
-- 窗口样式
-- 权限设置等
-
-### 查看效果
-
-微信开发者工具左侧预览窗口会自动刷新。
-
-## 常用命令
-
-```bash
-# 开发模式 - 微信小程序
-npm run dev:weapp
-
-# 开发模式 - H5预览
-npm run dev:h5
-
-# 生产构建 - 微信小程序
-npm run build:weapp
-
-# 生产构建 - H5
-npm run build:h5
-
-# 构建DLL文件（加快编译）
-npm run build:dll
-```
-
-## 构建和发布
-
-### 生成小程序包
-
-```bash
-npm run build:weapp
-```
-
-输出文件在 `dist/weapp/` 目录，可直接用微信开发者工具打开。
-
-### 上传到小程序后台
-
-1. 在微信开发者工具中打开 `dist/weapp` 目录
-2. 点击"上传"按钮
-3. 填写版本号和项目备注
-4. 确认上传
-
-### 设置体验版或发布
-
-1. 登录微信小程序管理后台
-2. 在"版本管理"页面查看上传的版本
-3. 选择"提交审核"或"发布"
-
-## 常见问题
-
-### Q: 如何修改导航栏颜色？
-A: 编辑 `src/app.config.ts` 中的 `window` 配置：
 ```typescript
-window: {
-  navigationBarBackgroundColor: '#1a5490',  // 修改这里
-}
+const API_BASE_URL = 'https://your-api-server.com';
 ```
 
-### Q: 如何添加新页面？
-A: 
-1. 在 `src/pages/` 创建新目录（如 `about`）
-2. 创建 `about/index.tsx`
-3. 在 `src/app.config.ts` 的 `pages` 数组中添加 `'pages/about/index'`
+### 3. Development Mode
 
-### Q: 如何调试代码？
-A: 在微信开发者工具中：
-1. 点击右上角"调试"按钮
-2. 打开开发者工具
-3. 在"Console"标签查看日志
-4. 可使用 `console.log()` 输出调试信息
+Start the WeChat mini program development build:
 
-### Q: 如何处理网络请求错误？
-A: 错误处理已在 `src/utils/fetchTideData.ts` 中实现，会返回错误提示。
+```bash
+npm run dev:weapp
+```
 
-### Q: 图片无法显示？
-A: 
-1. 检查 `project.config.json` 中的 `miniprogramRoot` 设置
-2. 确保图片路径正确（相对于 `dist/weapp/`）
-3. 验证图片资源是否被正确打包
+This command will:
+- Watch for file changes
+- Auto-compile TypeScript and SCSS
+- Output to `dist/` directory
+- Rebuild on file save
 
-## 项目结构说明
+### 4. Using WeChat DevTools
 
-### src/pages/index/
-首页组件，包含：
-- 潮汐数据列表
-- 摄像头实时图像
-- 页面样式
+1. Download and install [WeChat DevTools](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
 
-### src/components/TideChart/
-潮汐图表组件，包含：
-- Canvas图表渲染
-- 高潮/低潮信息显示
-- 日期和汛型显示
+2. Open WeChat DevTools
 
-### src/utils/
-工具函数：
-- `fetchTideData.ts` - 数据获取和处理
-- `helpers.ts` - 日期格式化等辅助函数
-- `canvasChart.ts` - Canvas图表绘制引擎
+3. Click "Import Project"
+   - **Project Path**: Select `frontend/` directory
+   - **AppID**: Your WeChat mini program AppID (from mp.weixin.qq.com)
+   - **Project Name**: football-app (or your preferred name)
 
-### src/api/
-API调用：
-- `openMeteo.ts` - Open-Meteo天气API封装
+4. In DevTools:
+   - Click the "Compile" button to rebuild
+   - Preview in the simulator on the right
+   - Check console for errors (press F12 or right-click → Inspect)
 
-### src/types/
-TypeScript类型定义
+## Common Development Tasks
 
-## 性能优化建议
+### Run Development Server
 
-1. **缓存数据**：使用 `Taro.getStorageSync()` 缓存潮汐数据
-2. **图片优化**：压缩摄像头图像，使用适当的尺寸
-3. **懒加载**：对多个图表使用虚拟列表
-4. **减少重绘**：避免在每次render时重新绘制Canvas
+```bash
+npm run dev:weapp
+```
 
-## 下一步
+### Build for Production
 
-- 参考 `CONVERSION_GUIDE.md` 了解Web到小程序的转换细节
-- 参考 `MIGRATION_CHECKLIST.md` 完成发布前的检查
-- 查看 `README.md` 获取更多项目信息
+```bash
+NODE_ENV=production npm run build:weapp
+```
 
-## 获取帮助
+### Build for Web (H5)
 
-- Taro官方文档：https://taro-docs.jd.com/
-- Taro社区：https://github.com/NervJS/taro
-- 微信小程序官方文档：https://developers.weixin.qq.com/miniprogram/
+```bash
+npm run build:h5
+```
+
+### Preview on Web
+
+```bash
+npm run dev:h5
+```
+
+## Project Structure
+
+```
+frontend/
+├── src/
+│   ├── pages/           # Page components
+│   ├── components/      # Reusable components
+│   ├── api/            # API client
+│   ├── utils/          # Utility functions
+│   ├── types/          # TypeScript types
+│   ├── app.config.ts   # App configuration
+│   ├── app.ts          # App entry point
+│   └── index.html      # HTML template
+├── dist/               # Build output
+├── package.json        # Dependencies
+└── project.config.json # WeChat config
+```
+
+## Available Pages
+
+1. **Home** (`pages/index/`) - Matches and tournaments overview
+2. **Schedule** (`pages/schedule/`) - Match schedule with filters
+3. **Standings** (`pages/standings/`) - Tournament standings
+4. **Teams** (`pages/teams/`) - Teams list
+5. **Match Detail** (`pages/match-detail/`) - Individual match details
+6. **Team Detail** (`pages/team-detail/`) - Team roster and details
+
+## API Configuration
+
+### Setting Up Backend
+
+Ensure your backend API server has these endpoints:
+
+```
+GET    /api/tournaments              - List tournaments
+GET    /api/tournaments/:id          - Get tournament
+GET    /api/teams                    - List teams
+GET    /api/teams/:id                - Get team with players
+GET    /api/matches                  - List matches
+GET    /api/matches/:id              - Get match details
+GET    /api/standings                - List standings
+GET    /api/tournaments/:id/standings - Get tournament standings
+```
+
+### Updating API Base URL
+
+In `src/api/football.ts`, update the `API_BASE_URL` constant:
+
+```typescript
+const API_BASE_URL = 'https://api.example.com';
+```
+
+Or make it configurable via environment variables:
+
+```typescript
+const API_BASE_URL = process.env.API_BASE_URL || 'https://api.example.com';
+```
+
+## Testing in DevTools
+
+1. **Compile**: Click "Compile" button in DevTools
+2. **Navigate**: Use the left panel to navigate between pages
+3. **Console**: Press F12 to open console and check for errors
+4. **Network**: Check the Network tab for API calls
+5. **Storage**: Check LocalStorage/SessionStorage in DevTools
+
+## Common Issues
+
+### Build Fails
+
+**Problem**: `npm run build:weapp` fails
+
+**Solution**:
+```bash
+npm install  # Reinstall dependencies
+npm cache clean --force
+npm run build:weapp
+```
+
+### API Calls Return 404
+
+**Problem**: Network errors when loading data
+
+**Solutions**:
+1. Verify API_BASE_URL is correct in `src/api/football.ts`
+2. Check backend server is running
+3. Verify API endpoints exist
+4. Check WeChat DevTools console for errors
+
+### WeChat DevTools Can't Find Project
+
+**Problem**: "Invalid project path" error
+
+**Solution**:
+1. Ensure you select the `frontend/` directory (not the root)
+2. Build first: `npm run build:weapp`
+3. Restart WeChat DevTools
+
+### TypeScript Errors
+
+**Problem**: Compilation fails with type errors
+
+**Solution**:
+```bash
+tsc --noEmit          # Check for errors
+npm install           # Reinstall if needed
+npm run build:weapp   # Rebuild
+```
+
+## Next Steps
+
+1. Update `project.config.json` with your AppID
+2. Deploy your backend API
+3. Configure API domain whitelist in WeChat backend
+4. Test all pages in WeChat DevTools
+5. Build for production
+6. Submit to WeChat for review
+
+## Additional Resources
+
+- [Taro Documentation](https://taro-docs.jd.com/)
+- [WeChat Mini App Docs](https://developers.weixin.qq.com/miniprogram/dev/framework/)
+- [WeChat DevTools Guide](https://developers.weixin.qq.com/miniprogram/dev/devtools/devtools.html)
+- See [ARCHITECTURE.md](ARCHITECTURE.md) for technical details
+- See [MIGRATION_CHECKLIST.md](MIGRATION_CHECKLIST.md) for release checklist
 
 ---
 
-**祝你开发愉快！** 🎉
+**Last Updated**: 2024-12-08

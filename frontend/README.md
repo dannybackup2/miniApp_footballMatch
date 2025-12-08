@@ -1,128 +1,272 @@
-# 青岛潮汐数据微信小程序 (Taro版本)
+# Football Match Management WeChat Mini App
 
-这是一个使用Taro框架开发的微信小程序，用于显示青岛地区的潮汐数据。
+A WeChat mini program for managing football match schedules, standings, and team information. Built with Taro v4 and React.
 
-## 项目特点
+## Features
 
-- ✅ 使用Taro 3框架开发，支持微信小程序
-- ✅ React编写业务逻辑
-- ✅ Canvas绘制潮汐图表
-- ✅ 农历日期展示
-- ✅ 实时潮汐数据获取
-- ✅ 响应式设计
+- ⚽ Football match scheduling and tracking
+- 📊 Tournament standings and statistics
+- 👥 Team and player management
+- 📱 Responsive design optimized for mobile devices
+- ⚡ Built with Taro v4 for WeChat compatibility
 
-## 项目结构
+## Project Structure
 
 ```
-miniApp/
+frontend/
 ├── src/
-│   ├── api/              # API调用模块
-│   │   └── openMeteo.ts  # Open-Meteo天气API
-│   ├── components/       # React组件
-│   │   └── TideChart/    # 潮汐图表组件
-│   ├── pages/            # 页面
-│   │   └── index/        # 首页
-│   ├── types/            # TypeScript类型定义
-│   ├── utils/            # 工具函数
-│   │   ├── canvasChart.ts    # Canvas图表绘制
-│   │   ├── fetchTideData.ts  # 数据获取逻辑
-│   │   └── helpers.ts        # 辅助函数
-│   ├── app.ts            # 应用入口
-│   ├── app.config.ts     # 应用配置
-│   └── app.scss          # 全局样式
-├── taro.config.ts        # Taro配置文件
-├── tsconfig.json         # TypeScript配置
-└── package.json          # 项目依赖
+│   ├── pages/          # Page components
+│   │   ├── index/      # Home page
+│   │   ├── schedule/   # Match schedule
+│   │   ├── standings/  # Tournament standings
+│   │   ├── teams/      # Teams list
+│   │   ├── match-detail/  # Match details
+│   │   └── team-detail/   # Team details
+│   ├── components/     # Reusable components
+│   │   ├── MatchCard/
+│   │   ├── StandingsTable/
+│   │   └── TeamCard/
+│   ├── api/            # API integrations
+│   │   └── football.ts # Football API client
+│   ├── utils/          # Utility functions
+│   ├── types/          # TypeScript type definitions
+│   ├── app.config.ts   # Taro app configuration
+│   ├── app.ts          # App entry point
+│   └── index.html      # HTML template
+├── dist/               # Build output (WeChat mini program files)
+├── project.config.json # WeChat mini program config
+└── package.json        # Dependencies
 ```
 
-## 开发指南
+## Prerequisites
 
-### 安装依赖
+- Node.js v16+ and npm/yarn
+- WeChat DevTools (for testing and deployment)
+- A WeChat mini program AppID
+- A backend API server (for football data endpoints)
+
+## Setup & Development
+
+### Frontend Setup
 
 ```bash
+cd frontend
 npm install
-# 或使用yarn
-yarn install
+npm run dev:weapp    # Start development server (for weapp)
+npm run dev:h5       # Start development server (for web)
 ```
 
-### 开发模式
-
-启动微信小程序开发服务：
+### Build for Production
 
 ```bash
-npm run dev:weapp
+cd frontend
+NODE_ENV=production npm run build:weapp
 ```
 
-启动H5预览：
+The build output will be in `frontend/dist/`
+
+## API Configuration
+
+Update the API base URL in `frontend/src/api/football.ts`:
+
+```typescript
+const API_BASE_URL = 'https://your-api-server.com';
+```
+
+### Available Endpoints
+
+The app expects the following API endpoints:
+
+- `GET /api/tournaments` - List all tournaments
+- `GET /api/tournaments/:id` - Get tournament details
+- `GET /api/teams` - List all teams
+- `GET /api/teams/:id` - Get team details with players
+- `GET /api/matches` - List all matches
+- `GET /api/matches/:id` - Get match details
+- `GET /api/standings` - List standings
+- `GET /api/tournaments/:id/standings` - Get tournament standings
+- `POST /api/matches` - Create new match
+- `PUT /api/matches/:id` - Update match
+- `POST /api/teams` - Create new team
+- `PUT /api/teams/:id` - Update team
+
+## WeChat Mini Program Configuration
+
+Before deploying, you need to configure your WeChat mini program:
+
+### 1. Configure AppID
+
+Update `frontend/project.config.json`:
+```json
+{
+  "appid": "YOUR_WECHAT_APPID"
+}
+```
+
+Get your AppID from [WeChat Mini Program Backend](https://mp.weixin.qq.com/) → Development → Development Settings
+
+### 2. Add Network Domain Whitelist
+
+In WeChat Mini Program Backend:
+1. Go to: Development → Development Settings
+2. Add to "request domain whitelist":
+   - Your API server domain (e.g., `https://api.example.com`)
+
+> ⚠️ **Note**: Changes to domain whitelist take ~5 minutes to take effect
+
+### 3. Open in WeChat DevTools
+
+1. Install [WeChat DevTools](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
+2. Open WeChat DevTools
+3. Click "Import Project" and select `frontend/` directory
+4. Select `frontend/dist/` as the source directory
+5. WeChat DevTools will recognize the mini program and show a preview
+
+## Pages
+
+### Home Page (`pages/index`)
+- Displays upcoming and recent matches
+- Shows tournaments overview
+- Quick navigation to other sections
+
+### Schedule (`pages/schedule`)
+- Filter matches by tournament and status
+- View match details and results
+- Sort by date and tournament
+
+### Standings (`pages/standings`)
+- View tournament standings by rank
+- Display team stats (wins, losses, goals)
+- Filter by tournament
+
+### Teams (`pages/teams`)
+- List all teams
+- Filter by tournament
+- View team details and roster
+
+### Match Detail (`pages/match-detail`)
+- Full match information
+- Goals and cards history
+- Match status and venue
+
+### Team Detail (`pages/team-detail`)
+- Team information
+- Player roster with positions and stats
+- Team statistics
+
+## Available Scripts
+
+### Frontend
 
 ```bash
-npm run dev:h5
+npm run dev:weapp      # Development mode for WeChat (watch)
+npm run build:weapp    # Build for production (weapp)
+npm run build:h5       # Build for web (H5)
+npm run dev:h5         # Development mode for web (watch)
 ```
 
-### 构建
+## Architecture
 
-构建微信小程序：
+### Frontend Architecture
 
-```bash
-npm run build:weapp
+- **Pages Layer** (`src/pages/`) - Page components and routing
+- **Components Layer** (`src/components/`) - Reusable UI components
+- **API Layer** (`src/api/`) - External API client
+- **Types** (`src/types/`) - TypeScript type definitions
+
+### Data Flow
+
+```
+Pages
+  ↓
+API Client (football.ts)
+  ↓
+Backend API Server
+  ↓
+Database
 ```
 
-构建H5版本：
+## Deployment
 
-```bash
-npm run build:h5
-```
+### WeChat Mini Program Submission
 
-## 功能说明
+1. Ensure all tests pass locally in WeChat DevTools
+2. Build for production: `NODE_ENV=production npm run build:weapp`
+3. In WeChat DevTools, click "Upload" with your mini program version
+4. Go to WeChat Mini Program Backend → Version Management
+5. Submit your version for review
 
-### 潮汐数据展示
+### Backend Deployment
 
-- 获取青岛地区未来7天的潮汐数据
-- 展示每日高潮和低潮的时间
-- 根据潮差范围自动判断汛型（死汛、小汛、中汛等）
-- 显示农历日期
+Deploy your backend API server to a server or cloud platform that supports Node.js/Express or similar. Ensure:
 
-### 图表绘制
+- All endpoints listed in "API Configuration" are available
+- HTTPS is enabled (WeChat requires HTTPS)
+- CORS is properly configured for cross-origin requests
+- Database is properly set up and migrated
 
-使用Canvas API绘制潮汐曲线，特点：
+## Troubleshooting
 
-- 平滑的曲线展示
-- 高潮/低潮标点显示
-- 网格线辅助
-- 自适应坐标轴
+### Build Fails
 
-### 实时图像
+- Ensure all dependencies are installed: `npm install`
+- Check Node.js version: `node --version` (should be v16+)
+- Clear npm cache: `npm cache clean --force`
 
-展示三个摄像头位置的实时图像：
+### WeChat DevTools Can't Find Mini Program
 
-- 石老人
-- 栈桥
-- 小麦岛
+- Ensure `frontend/project.config.json` has correct `miniprogramRoot: "dist/"`
+- Rebuild: `npm run build:weapp`
+- Restart WeChat DevTools
 
-## 数据来源
+### Network Requests Failing
 
-潮汐数据来自 Open-Meteo API：https://marine-api.open-meteo.com/
+- Verify API domain is whitelisted in WeChat backend (takes ~5 minutes)
+- Check network tab in WeChat DevTools console
+- Verify API endpoint is HTTPS
+- Verify CORS is enabled on backend
+- Check backend API is running and accessible
 
-坐标为青岛市（36.0649°N, 120.3804°E）
+### Page Not Loading
 
-## 技术栈
+- Check WeChat DevTools console for errors
+- Verify page is registered in `frontend/src/app.config.ts`
+- Rebuild project: `npm run build:weapp`
 
-- **Taro 3**: 跨端框架
-- **React 18**: UI框架
-- **TypeScript**: 类型安全
-- **SCSS**: 样式预处理器
-- **Canvas API**: 图表绘制
-- **lunar-javascript**: 农历转换
+## Development Guidelines
 
-## 注意事项
+### Code Quality
 
-1. 微信小程序需要配置白名单URL：
-   - `https://marine-api.open-meteo.com`
+- Remove `console.log()` statements before deployment
+- Run TypeScript type checks: `tsc --noEmit`
+- Follow ESLint rules (configured in project)
+- Use consistent naming: camelCase for variables, PascalCase for components
 
-2. 图片资源需要上传到小程序服务器或使用CDN
+### Git Workflow
 
-3. Canvas绘制在小程序中可能有性能限制，大数据量时需要优化
+1. Create feature branch: `git checkout -b feature/my-feature`
+2. Make changes and commit: `git commit -m "feat: add new feature"`
+3. Follow conventional commits
+4. Push and create pull request
 
-## 许可证
+## Versioning
 
-MIT
+Current version: **1.0.0**
+
+Follows [Semantic Versioning](https://semver.org/):
+- MAJOR.MINOR.PATCH
+- Increment MAJOR for breaking changes
+- Increment MINOR for new features
+- Increment PATCH for bug fixes
+
+## License
+
+Private project for football match management
+
+## Support
+
+For issues or questions:
+1. Check WeChat DevTools console for error messages
+2. Review API server logs for backend issues
+3. Verify API endpoints are accessible and returning correct data
+4. Check network request in WeChat DevTools Network tab

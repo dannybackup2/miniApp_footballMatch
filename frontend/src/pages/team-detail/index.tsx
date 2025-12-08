@@ -45,7 +45,6 @@ const TeamDetailPage: React.FC = () => {
       setTeam(data);
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-      console.error('Error loading team:', errMsg);
       setError(errMsg);
     } finally {
       setLoading(false);
