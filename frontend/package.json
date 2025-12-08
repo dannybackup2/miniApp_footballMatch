@@ -2,7 +2,7 @@
   "name": "myApp",
   "version": "1.0.0",
   "private": true,
-  "description": "Qingdao Tide - 微信小程序 (Taro v4)",
+  "description": "Football Match Management - WeChat Mini App (Taro v4)",
   "templateInfo": {
     "name": "default",
     "typescript": true,

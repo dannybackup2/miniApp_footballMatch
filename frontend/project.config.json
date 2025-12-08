@@ -1,7 +1,7 @@
 {
   "miniprogramRoot": "dist/",
-  "projectname": "小岛的潮起潮落",
-  "description": "Qingdao Tide",
+  "projectname": "football-app",
+  "description": "Football Match Management App",
   "appid": "wxf12ea2f5844ea358",
   "setting": {
     "urlCheck": true,
